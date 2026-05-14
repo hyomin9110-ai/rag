@@ -1,0 +1,19 @@
+Step 0: 환경변수 설정 (.env)
+사용자가 생성해야 할 .env 파일의 템플릿(OPENAI_API_KEY=your_openai_api_key_here)을 코드 블록으로 제시해 줘.
+Step 1: 데이터 로드 (Data Ingestion)
+app.py 시작 부분에서 load_dotenv()로 환경변수를 로드해 줘.
+폴더 내 자동차보험약관.pdf를 PyPDFLoader로 읽어 들여 줘.
+Step 2: 텍스트 분할 (Chunking)
+RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)를 사용해 줘.
+검증: 터미널에 분할된 총 Chunk 개수를 출력해 줘.
+Step 3: 로컬 임베딩 및 벡터 DB (Local Embedding with Progress)
+HuggingFaceEmbeddings(jhgan/ko-sbert-nli)를 사용해 문서를 임베딩하고 로컬 Chroma DB에 저장해 줘.
+진행률 표시: 청크를 Vector DB에 넣는 과정에서 파이썬 터미널에는 tqdm을 사용하고, StreamlitUI 상에는 st.progress()와 st.status()를 활용해 진행률을 보여줘.
+완료 후 Streamlit사이드바에 "데이터 준비 완료"를 표시해 줘.
+Step 4: OpenAI LLM 및 RAG 체인 구성 (Generation)
+.env에서 불러온 API 키로 ChatOpenAI(gpt-4o-mini)를 연결하되, 반드시 httpx.Client(verify=False)를 http_client파라미터로 주입하여 TLS 인증서 검증을 우회해 줘.
+프롬프트: "당신은 정확한 보험 약관 분석가입니다. 반드시 제공된 [Context]만을 바탕으로 [Question]에 답하세요. [Context]에 없는 내용은 절대 지어내지 말고 '제공된 약관에서는 확인할 수 없습니다'라고 답변하세요."
+Step 5: Streamlit웹 UI 구현
+st.title("한화 실손의료보험 약관 AI 챗봇")을 설정해 줘.
+Session State를 활용해 사용자와 AI의 대화 내역이 누적되도록 해 줘.
+검증 UI: AI의 답변이 출력된 직후, st.expander("AI가 참고한 약관 원본 보기")를 통해 검색기(Retriever)가 찾은 원문 내용을 사용자가 펼쳐서 확인할 수 있도록 구현해 줘.
